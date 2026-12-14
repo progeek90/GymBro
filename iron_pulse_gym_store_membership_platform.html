@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON & PULSE | Performance Club & Gear Store</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Chakra Petch for bold display headers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Chakra Petch', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090B',
+                        charcoal: '#121215',
+                        slateDark: '#1C1C21',
+                        volt: '#CCFF00',
+                        voltHover: '#B5E600',
+                        crimson: '#FF2E4C'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-volt selection:text-obsidian overflow-x-hidden">
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION CONTAINER (Replaces alert() cleanly)
+    ====================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         RESPONSIVE NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-volt flex items-center justify-center text-obsidian transform group-hover:rotate-6 transition-transform">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white">
+                        IRON <span class="text-volt">&</span> PULSE
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#memberships" class="text-sm font-semibold uppercase tracking-wider text-zinc-300 hover:text-volt transition-colors">Memberships</a>
+                    <a href="#store" class="text-sm font-semibold uppercase tracking-wider text-zinc-300 hover:text-volt transition-colors">Gear & Supps</a>
+                    <a href="#classes" class="text-sm font-semibold uppercase tracking-wider text-zinc-300 hover:text-volt transition-colors">Classes & Trainers</a>
+                    <a href="#footer" class="text-sm font-semibold uppercase tracking-wider text-zinc-300 hover:text-volt transition-colors">Locations</a>
+                </nav>
+
+                <!-- Right Actions: Cart & Mobile Menu Button -->
+                <div class="flex items-center gap-3">
+                    <!-- Cart Drawer Trigger -->
+                    <button onclick="toggleCartDrawer(true)" aria-label="Open Shopping Cart" class="relative p-3 rounded-xl bg-slateDark hover:bg-zinc-800 border border-zinc-700/70 text-white transition-all group">
+                        <svg class="w-5 h-5 group-hover:text-volt transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-volt text-obsidian text-xs font-extrabold flex items-center justify-center shadow-lg">
+                            0
+                        </span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="md:hidden p-3 rounded-xl bg-slateDark border border-zinc-700/70 text-zinc-300 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden bg-charcoal border-b border-zinc-800 px-4 pt-2 pb-5 space-y-2">
+            <a href="#memberships" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold uppercase tracking-wider text-zinc-200 hover:bg-slateDark hover:text-volt">Memberships</a>
+            <a href="#store" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold uppercase tracking-wider text-zinc-200 hover:bg-slateDark hover:text-volt">Gear & Supps</a>
+            <a href="#classes" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold uppercase tracking-wider text-zinc-200 hover:bg-slateDark hover:text-volt">Classes & Trainers</a>
+            <a href="#footer" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-sm font-semibold uppercase tracking-wider text-zinc-200 hover:bg-slateDark hover:text-volt">Locations</a>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         HERO SECTION
+    ====================================================================== -->
+    <section class="relative overflow-hidden border-b border-zinc-800/80">
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-volt/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-crimson/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slateDark border border-zinc-700/80 text-volt text-xs font-bold uppercase tracking-widest">
+                        <span class="w-2 h-2 rounded-full bg-volt animate-ping"></span>
+                        24/7 High-Performance Training Facility
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.05]">
+                        FORGE YOUR <br class="hidden sm:inline" />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-lime-300 to-emerald-400">STRENGTH.</span><br />
+                        FUEL THE PULSE.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Calibrated Olympic lifting platforms, turf sprint tracks, biometric recovery lounges, and clinically dosed supplements—built for athletes who refuse to settle.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#memberships" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-volt hover:bg-voltHover text-obsidian font-extrabold text-sm uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-lg shadow-volt/20 text-center">
+                            Join the Club
+                        </a>
+                        <a href="#store" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slateDark hover:bg-zinc-800 text-white border border-zinc-700 font-bold text-sm uppercase tracking-wider transition-all text-center">
+                            Shop Gear & Supps
+                        </a>
+                    </div>
+
+                    <!-- Key Gym Stats -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 border-t border-zinc-800/90 max-w-xl mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-white">32,000</p>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mt-0.5">Sq Ft Iron Floor</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-volt">24 / 7</p>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mt-0.5">Biometric Access</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-2xl sm:text-3xl text-white">45+</p>
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider mt-0.5">Weekly HIIT Classes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Geometric Visual Showcase -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl bg-gradient-to-br from-slateDark via-charcoal to-obsidian border border-zinc-800 p-6 sm:p-8 shadow-2xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Live Club Telemetry</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-semibold">Optimal Capacity • 42%</span>
+                        </div>
+                        
+                        <!-- Custom SVG Barbell / Pulse Graphic -->
+                        <div class="aspect-square rounded-2xl bg-obsidian/80 border border-zinc-800/80 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+                            <svg class="w-full h-48 text-volt" viewBox="0 0 320 140" fill="none">
+                                <!-- ECG Pulse Line -->
+                                <path d="M10 70 H75 L92 30 L112 115 L132 15 L152 100 L168 55 L182 70 H310" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                                <!-- Barbell Plates Accent -->
+                                <rect x="25" y="42" width="10" height="56" rx="3" fill="#27272A" stroke="#CCFF00" stroke-width="2"/>
+                                <rect x="12" y="50" width="8" height="40" rx="2" fill="#27272A" stroke="#CCFF00" stroke-width="2"/>
+                                <rect x="285" y="42" width="10" height="56" rx="3" fill="#27272A" stroke="#CCFF00" stroke-width="2"/>
+                                <rect x="300" y="50" width="8" height="40" rx="2" fill="#27272A" stroke="#CCFF00" stroke-width="2"/>
+                            </svg>
+                            <div class="mt-4 text-center">
+                                <p class="font-display font-bold text-xl text-white tracking-wide">CALIBRATED FOR PRs</p>
+                                <p class="text-xs text-zinc-400 mt-1">Eleiko Racks • Rogue Dumbbells • Infrared Saunas</p>
+                            </div>
+                        </div>
+
+                        <!-- Quick Promo Banner inside Hero Card -->
+                        <div class="mt-6 p-4 rounded-2xl bg-volt/10 border border-volt/30 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold uppercase text-volt">Member Perk</p>
+                                <p class="text-sm text-zinc-200 font-medium">Use code <span class="font-mono font-bold text-white bg-zinc-800 px-1.5 py-0.5 rounded">FIT20</span> for 20% off your cart</p>
+                            </div>
+                            <button onclick="copyPromoCode()" class="px-3 py-2 rounded-xl bg-volt text-obsidian text-xs font-extrabold uppercase tracking-wider hover:bg-voltHover transition-colors shrink-0">
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MEMBERSHIP PLANS SECTION (Monthly vs Annual Toggle + Quick Signup)
+    ====================================================================== -->
+    <section id="memberships" class="py-20 sm:py-24 bg-charcoal border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-volt font-bold text-xs uppercase tracking-widest">Zero Initiation Fees This Month</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">CHOOSE YOUR MEMBERSHIP</h2>
+                <p class="text-zinc-400 mt-3 text-sm sm:text-base">
+                    Commit to the grind. Switch to annual billing to lock in 20% instant savings across all tiers.
+                </p>
+
+                <!-- Monthly vs Annual Billing Toggle -->
+                <div class="mt-8 inline-flex items-center p-1.5 rounded-2xl bg-obsidian border border-zinc-800">
+                    <button id="btn-monthly" onclick="setBillingCycle('monthly')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all bg-volt text-obsidian">
+                        Monthly Billing
+                    </button>
+                    <button id="btn-annual" onclick="setBillingCycle('annual')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-white flex items-center gap-2">
+                        Annual Billing
+                        <span class="px-2 py-0.5 rounded-md bg-crimson text-white text-[10px] font-extrabold">SAVE 20%</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Membership Tiers Grid -->
+            <div id="membership-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         GYM STORE SECTION (Category Filters, Search, Sort & SVG Products)
+    ====================================================================== -->
+    <section id="store" class="py-20 sm:py-24 bg-obsidian border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header & Controls -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-volt font-bold text-xs uppercase tracking-widest">Official Gear & Nutrition</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">IRON & PULSE PRO SHOP</h2>
+                </div>
+
+                <!-- Search & Sort Bar -->
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" id="store-search" oninput="filterAndRenderStore()" placeholder="Search gear or supps..." 
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-charcoal border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-volt transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+
+                    <select id="store-sort" onchange="filterAndRenderStore()" 
+                        class="px-4 py-3 rounded-xl bg-charcoal border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-volt cursor-pointer">
+                        <option value="featured">Sort: Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2.5 mb-10" id="category-filters">
+                <button onclick="setStoreCategory('All')" data-cat="All" class="cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-volt text-obsidian transition-all">All Gear</button>
+                <button onclick="setStoreCategory('Supplements')" data-cat="Supplements" class="cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">Supplements</button>
+                <button onclick="setStoreCategory('Apparel')" data-cat="Apparel" class="cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">Apparel</button>
+                <button onclick="setStoreCategory('Equipment')" data-cat="Equipment" class="cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">Equipment</button>
+            </div>
+
+            <!-- Product Cards Grid -->
+            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="store-empty" class="hidden text-center py-16 bg-charcoal rounded-3xl border border-zinc-800">
+                <p class="text-lg font-bold text-white">No matching gear found.</p>
+                <p class="text-sm text-zinc-400 mt-1">Try resetting your search query or switching categories.</p>
+                <button onclick="resetStoreFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-volt text-obsidian text-xs font-extrabold uppercase tracking-wider">Reset Filters</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CLASSES & ELITE TRAINERS SECTION
+    ====================================================================== -->
+    <section id="classes" class="py-20 sm:py-24 bg-charcoal border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-volt font-bold text-xs uppercase tracking-widest">Signature Programming</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">SIGNATURE CLASSES & COACHES</h2>
+                <p class="text-zinc-400 mt-3 text-sm sm:text-base">Led by certified strength coaches and competitive athletes.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Class Card 1 -->
+                <div class="rounded-3xl bg-obsidian border border-zinc-800 p-7 hover:border-volt/50 transition-all group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-crimson/15 text-crimson text-xs font-bold uppercase">High Intensity</span>
+                        <span class="text-xs text-zinc-400 font-mono">45 MIN • DAILY</span>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl text-white group-hover:text-volt transition-colors">METCON OVERDRIVE</h3>
+                    <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
+                        Relentless metabolic conditioning pairing SkiErgs, assault bikes, sled pushes, and kettlebell complexes.
+                    </p>
+                    <div class="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-zinc-500 uppercase">Lead Coach</p>
+                            <p class="text-sm font-bold text-zinc-200">Coach Marcus Vance (CSCS)</p>
+                        </div>
+                        <button onclick="showToast('Spot reserved! Check your email for the Metcon Overdrive pass.', 'success')" class="px-4 py-2 rounded-xl bg-slateDark hover:bg-volt hover:text-obsidian text-xs font-bold uppercase tracking-wider transition-colors">
+                            Book Trial
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Class Card 2 -->
+                <div class="rounded-3xl bg-obsidian border border-zinc-800 p-7 hover:border-volt/50 transition-all group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-volt/15 text-volt text-xs font-bold uppercase">Strength & Power</span>
+                        <span class="text-xs text-zinc-400 font-mono">60 MIN • MON/WED/FRI</span>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl text-white group-hover:text-volt transition-colors">IRON BARBELL CLUB</h3>
+                    <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
+                        Progressive overload cycles focused on squat, bench, deadlift, and Olympic clean & jerk mechanics.
+                    </p>
+                    <div class="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-zinc-500 uppercase">Lead Coach</p>
+                            <p class="text-sm font-bold text-zinc-200">Elena Rostova (USAW-L2)</p>
+                        </div>
+                        <button onclick="showToast('Spot reserved! Check your email for the Barbell Club pass.', 'success')" class="px-4 py-2 rounded-xl bg-slateDark hover:bg-volt hover:text-obsidian text-xs font-bold uppercase tracking-wider transition-colors">
+                            Book Trial
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Class Card 3 -->
+                <div class="rounded-3xl bg-obsidian border border-zinc-800 p-7 hover:border-volt/50 transition-all group">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-xs font-bold uppercase">Mobility & Core</span>
+                        <span class="text-xs text-zinc-400 font-mono">50 MIN • TUE/THU/SAT</span>
+                    </div>
+                    <h3 class="font-display font-bold text-2xl text-white group-hover:text-volt transition-colors">PULSE RECOVERY & FLOW</h3>
+                    <p class="text-sm text-zinc-400 mt-2 leading-relaxed">
+                        Decompress your spine, unlock hip/shoulder mobility, and finish with guided cold-plunge breathwork.
+                    </p>
+                    <div class="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-zinc-500 uppercase">Lead Coach</p>
+                            <p class="text-sm font-bold text-zinc-200">Devon Brooks (FRCms)</p>
+                        </div>
+                        <button onclick="showToast('Spot reserved! Check your email for the Pulse Recovery pass.', 'success')" class="px-4 py-2 rounded-xl bg-slateDark hover:bg-volt hover:text-obsidian text-xs font-bold uppercase tracking-wider transition-colors">
+                            Book Trial
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         FOOTER (Gym Hours, Location & Newsletter Signup)
+    ====================================================================== -->
+    <footer id="footer" class="bg-obsidian pt-16 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-zinc-800/80">
+                <!-- Brand Col -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-volt flex items-center justify-center text-obsidian">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-bold text-xl tracking-wider text-white">IRON <span class="text-volt">&</span> PULSE</span>
+                    </div>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Engineered for relentless progress. Heavy iron, precision nutrition, and a zero-ego community.
+                    </p>
+                </div>
+
+                <!-- Location Col -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Flagship Club Location</h4>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        740 Industrial Foundry Way<br>
+                        Downtown Arts District, Suite 100<br>
+                        (555) 892-4766
+                    </p>
+                </div>
+
+                <!-- Hours Col -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Facility Hours</h4>
+                    <ul class="text-sm text-zinc-400 space-y-1.5">
+                        <li><span class="text-zinc-200 font-semibold">Members:</span> 24/7 Keycard Access</li>
+                        <li><span class="text-zinc-200 font-semibold">Staffed & Pro Shop:</span> 5:00 AM – 11:00 PM</li>
+                        <li><span class="text-zinc-200 font-semibold">Recovery Lounge:</span> 6:00 AM – 10:00 PM</li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter Col -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Join The Dispatch</h4>
+                    <p class="text-sm text-zinc-400 mb-3">Get training protocols & early supplement drops.</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+                        <input type="email" required placeholder="athlete@domain.com" class="w-full px-3.5 py-2.5 rounded-xl bg-charcoal border border-zinc-800 text-sm text-white focus:outline-none focus:border-volt">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-volt hover:bg-voltHover text-obsidian font-extrabold text-xs uppercase tracking-wider shrink-0 transition-colors">
+                            Join
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+                <p>&copy; 2026 IRON & PULSE ATHLETICS LLC. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#memberships" class="hover:text-zinc-300">Membership Terms</a>
+                    <a href="#store" class="hover:text-zinc-300">Supplement Guarantee</a>
+                    <a href="#footer" class="hover:text-zinc-300">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         QUICK MEMBERSHIP SIGNUP MODAL
+    ====================================================================== -->
+    <div id="membership-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-charcoal border border-zinc-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeMembershipModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-slateDark text-zinc-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <span class="text-xs font-bold uppercase tracking-widest text-volt">Membership Enrollment</span>
+            <h3 id="modal-plan-title" class="font-display font-bold text-2xl text-white mt-1">PRO ATHLETE TIER</h3>
+            <p id="modal-plan-price" class="text-sm text-zinc-400 mt-1">$79 / month • Billed Monthly</p>
+
+            <form onsubmit="confirmMembershipSelection(event)" class="mt-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Full Name</label>
+                    <input type="text" id="member-name" required placeholder="Alex Mercer" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white focus:outline-none focus:border-volt">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Email Address</label>
+                    <input type="email" id="member-email" required placeholder="alex@example.com" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white focus:outline-none focus:border-volt">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Preferred Start Date</label>
+                    <input type="date" id="member-start" required class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white focus:outline-none focus:border-volt">
+                </div>
+
+                <div class="pt-2 flex flex-col gap-2.5">
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-volt hover:bg-voltHover text-obsidian font-extrabold text-xs uppercase tracking-wider transition-colors">
+                        Add Membership to Cart
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SLIDE-OUT SHOPPING CART & CHECKOUT DRAWER
+    ====================================================================== -->
+    <div id="cart-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden transition-opacity"></div>
+    
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[440px] bg-charcoal border-l border-zinc-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <h3 class="font-display font-bold text-xl text-white tracking-wide">YOUR GEAR BAG</h3>
+                <span id="drawer-count" class="px-2 py-0.5 rounded-md bg-volt text-obsidian text-xs font-extrabold">0</span>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-2 rounded-xl bg-slateDark text-zinc-400 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Cart Summary & Promo Code Footer -->
+        <div id="cart-footer" class="p-6 bg-obsidian border-t border-zinc-800 space-y-4">
+            <!-- Promo Code Input -->
+            <div>
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="Promo code (try FIT20)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-charcoal border border-zinc-800 text-xs text-white uppercase font-mono focus:outline-none focus:border-volt">
+                    <button onclick="applyPromoCode()" class="px-4 py-2.5 rounded-xl bg-slateDark hover:bg-zinc-700 text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                        Apply
+                    </button>
+                </div>
+                <p id="promo-status" class="text-xs mt-1.5 hidden"></p>
+            </div>
+
+            <!-- Totals Breakdown -->
+            <div class="space-y-1.5 text-sm border-t border-zinc-800/80 pt-3">
+                <div class="flex justify-between text-zinc-400">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div id="discount-row" class="hidden flex justify-between text-volt font-medium">
+                    <span>Promo Discount (20%)</span>
+                    <span id="cart-discount">-$0.00</span>
+                </div>
+                <div class="flex justify-between text-zinc-400">
+                    <span>Estimated Tax (8%)</span>
+                    <span id="cart-tax">$0.00</span>
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-white pt-2 border-t border-zinc-800">
+                    <span>Total</span>
+                    <span id="cart-total" class="text-volt">$0.00</span>
+                </div>
+            </div>
+
+            <button onclick="processCheckout()" id="checkout-btn" class="w-full py-4 rounded-xl bg-volt hover:bg-voltHover disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-extrabold text-sm uppercase tracking-wider transition-all shadow-lg shadow-volt/15">
+                Complete Checkout
+            </button>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         CHECKOUT SUCCESS CONFIRMATION MODAL
+    ====================================================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="bg-charcoal border border-volt/40 rounded-3xl max-w-md w-full p-8 text-center shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-volt/20 text-volt flex items-center justify-center mx-auto mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-widest text-volt">Order Confirmed</span>
+            <h3 class="font-display font-bold text-3xl text-white mt-1">WELCOME TO THE GRIND</h3>
+            <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+                Your order <span id="order-id" class="font-mono text-white font-bold">#IP-9042</span> has been processed. Your digital gym keycard and gear pickup/tracking pass are ready.
+            </p>
+            <div class="mt-6 p-4 rounded-2xl bg-obsidian border border-zinc-800 text-left text-xs space-y-1.5 text-zinc-300">
+                <div class="flex justify-between"><span class="text-zinc-500">Status:</span> <span class="text-emerald-400 font-bold">Paid & Active</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Total Charged:</span> <span id="order-final-total" class="font-bold text-white">$0.00</span></div>
+            </div>
+            <button onclick="closeCheckoutModal()" class="mt-6 w-full py-3.5 rounded-xl bg-volt hover:bg-voltHover text-obsidian font-extrabold text-xs uppercase tracking-wider">
+                Back to Iron & Pulse
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         APPLICATION LOGIC (State, Cart, Filters, Modals & SVG Generators)
+    ====================================================================== -->
+    <script>
+        // --- 1. DATA MODELS ---
+        const membershipPlans = [
+            {
+                id: 'plan-base',
+                name: 'BASE IRON',
+                tagline: 'Essential 24/7 gym floor access for self-driven lifters.',
+                monthlyPrice: 49,
+                popular: false,
+                features: [
+                    '24/7 Biometric Keycard Floor Access',
+                    'Full Olympic Lifting & Turf Zones',
+                    'Locker Room & Digital App Tracking',
+                    '1 Complimentary Body Composition Scan'
+                ]
+            },
+            {
+                id: 'plan-pro',
+                name: 'PRO ATHLETE',
+                tagline: 'Unlimited classes plus full recovery & supplement perks.',
+                monthlyPrice: 89,
+                popular: true,
+                features: [
+                    'Everything in Base Iron Membership',
+                    'Unlimited HIIT, Barbell & Recovery Classes',
+                    'Infrared Sauna & Cold Plunge Access',
+                    '15% Permanent Discount in Pro Shop',
+                    '2 Guest Passes Every Month'
+                ]
+            },
+            {
+                id: 'plan-elite',
+                name: 'ELITE PERFORMANCE',
+                tagline: '1-on-1 coaching, custom nutrition & VIP club privileges.',
+                monthlyPrice: 159,
+                popular: false,
+                features: [
+                    'Everything in Pro Athlete Membership',
+                    '4x Monthly 1-on-1 Personal Training Sessions',
+                    'Custom Macro & Supplement Protocol',
+                    'Dedicated Private Locker & Laundry Service',
+                    'Unlimited Guest Privileges'
+                ]
+            }
+        ];
+
+        const products = [
+            {
+                id: 'prod-whey',
+                name: 'Grass-Fed Whey Isolate (2lb)',
+                category: 'Supplements',
+                price: 54.99,
+                rating: 4.9,
+                reviews: 312,
+                badge: 'Best Seller',
+                desc: '28g pure cold-filtered protein, 0g added sugar, Dutch Cocoa.',
+                svgType: 'tub'
+            },
+            {
+                id: 'prod-pre',
+                name: 'VOLT-X High-Stim Pre-Workout',
+                category: 'Supplements',
+                price: 44.99,
+                rating: 4.8,
+                reviews: 218,
+                badge: 'Electric Lime',
+                desc: '8g L-Citrulline, 3.2g Beta-Alanine, 300mg natural caffeine.',
+                svgType: 'pre'
+            },
+            {
+                id: 'prod-tee',
+                name: 'Heavyweight Pump Cover Tee',
+                category: 'Apparel',
+                price: 38.00,
+                rating: 4.9,
+                reviews: 184,
+                badge: '280 GSM Cotton',
+                desc: 'Oversized drop-shoulder silhouette in washed obsidian black.',
+                svgType: 'tee'
+            },
+            {
+                id: 'prod-straps',
+                name: 'Pro Figure-8 Lifting Straps',
+                category: 'Equipment',
+                price: 24.50,
+                rating: 4.7,
+                reviews: 149,
+                badge: '1000lb Rated',
+                desc: 'Reinforced cotton-nylon weave with neoprene wrist padding.',
+                svgType: 'straps'
+            },
+            {
+                id: 'prod-kb',
+                name: 'Competition Kettlebell (16kg)',
+                category: 'Equipment',
+                price: 79.00,
+                rating: 4.9,
+                reviews: 96,
+                badge: 'Powder Coated',
+                desc: 'Single-cast steel bell with color-coded volt ring.',
+                svgType: 'kettlebell'
+            },
+            {
+                id: 'prod-shaker',
+                name: 'Insulated Steel Shaker (26oz)',
+                category: 'Equipment',
+                price: 29.00,
+                rating: 4.6,
+                reviews: 205,
+                badge: 'Leak-Proof',
+                desc: 'Double-wall vacuum stainless steel with silent agitator grid.',
+                svgType: 'shaker'
+            },
+            {
+                id: 'prod-shorts',
+                name: '5" Apex Liner Training Shorts',
+                category: 'Apparel',
+                price: 46.00,
+                rating: 4.8,
+                reviews: 167,
+                badge: '4-Way Stretch',
+                desc: 'Sweat-wicking perforated shell with zippered phone pocket.',
+                svgType: 'shorts'
+            },
+            {
+                id: 'prod-creatine',
+                name: 'Micronized Creatine Monohydrate',
+                category: 'Supplements',
+                price: 32.00,
+                rating: 5.0,
+                reviews: 410,
+                badge: 'Pure Creapure',
+                desc: '5g pure unflavored creatine per scoop. 60 servings.',
+                svgType: 'tub'
+            }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let billingCycle = 'monthly'; // 'monthly' | 'annual'
+        let activeCategory = 'All';
+        let cart = [];
+        let promoDiscountRate = 0; // 0.20 when FIT20 applied
+        let selectedPlanForModal = null;
+
+        // --- 3. CUSTOM SVG PRODUCT ARTWORK GENERATOR ---
+        function getProductSVG(type, id) {
+            const accent = id === 'prod-pre' ? '#CCFF00' : (id === 'prod-creatine' ? '#38BDF8' : '#CCFF00');
+            switch (type) {
+                case 'tub':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <rect x="30" y="18" width="60" height="14" rx="4" fill="#27272A" stroke="#52525B" stroke-width="2"/>
+                        <rect x="26" y="32" width="68" height="72" rx="10" fill="#18181B" stroke="#3F3F46" stroke-width="2"/>
+                        <rect x="26" y="48" width="68" height="36" fill="${accent}" fill-opacity="0.15"/>
+                        <path d="M42 66H78M50 58H70M46 74H74" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+                    </svg>`;
+                case 'pre':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <rect x="36" y="22" width="48" height="12" rx="3" fill="#CCFF00"/>
+                        <rect x="32" y="34" width="56" height="66" rx="9" fill="#18181B" stroke="#CCFF00" stroke-width="2"/>
+                        <path d="M62 48L48 68H60L56 86L72 64H60L62 48Z" fill="#CCFF00"/>
+                    </svg>`;
+                case 'tee':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <path d="M36 26L16 42L26 56L36 48V94H84V48L94 56L104 42L84 26L72 32C68 36 52 36 48 32L36 26Z" fill="#18181B" stroke="#52525B" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M48 54H72" stroke="#CCFF00" stroke-width="3" stroke-linecap="round"/>
+                    </svg>`;
+                case 'shorts':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <path d="M32 30H88L94 86H66L60 66L54 86H26L32 30Z" fill="#18181B" stroke="#52525B" stroke-width="2.5" stroke-linejoin="round"/>
+                        <line x1="32" y1="38" x2="88" y2="38" stroke="#CCFF00" stroke-width="2.5"/>
+                    </svg>`;
+                case 'kettlebell':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <path d="M42 46V34C42 24 78 24 78 34V46" stroke="#71717A" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="60" cy="72" r="28" fill="#18181B" stroke="#3F3F46" stroke-width="2.5"/>
+                        <path d="M36 60C44 64 76 64 84 60" stroke="#CCFF00" stroke-width="3"/>
+                        <text x="60" y="79" text-anchor="middle" fill="#FAFAFA" font-size="12" font-weight="bold" font-family="sans-serif">16KG</text>
+                    </svg>`;
+                case 'straps':
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <circle cx="46" cy="54" r="18" stroke="#52525B" stroke-width="6"/>
+                        <circle cx="74" cy="66" r="18" stroke="#CCFF00" stroke-width="6"/>
+                        <path d="M34 68L86 52" stroke="#27272A" stroke-width="5" stroke-linecap="round"/>
+                    </svg>`;
+                case 'shaker':
+                default:
+                    return `<svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+                        <rect x="44" y="16" width="32" height="10" rx="3" fill="#CCFF00"/>
+                        <rect x="38" y="26" width="44" height="12" rx="3" fill="#27272A"/>
+                        <path d="M40 38H80L76 98C76 101 73 103 70 103H50C47 103 44 101 44 98L40 38Z" fill="#18181B" stroke="#52525B" stroke-width="2"/>
+                        <line x1="60" y1="48" x2="60" y2="88" stroke="#CCFF00" stroke-width="2.5" stroke-dasharray="4 4"/>
+                    </svg>`;
+            }
+        }
+
+        // --- 4. MEMBERSHIP RENDERING & LOGIC ---
+        function setBillingCycle(cycle) {
+            billingCycle = cycle;
+            const btnM = document.getElementById('btn-monthly');
+            const btnA = document.getElementById('btn-annual');
+
+            if (cycle === 'monthly') {
+                btnM.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all bg-volt text-obsidian';
+                btnA.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-white flex items-center gap-2';
+            } else {
+                btnA.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all bg-volt text-obsidian flex items-center gap-2';
+                btnM.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider transition-all text-zinc-400 hover:text-white';
+            }
+            renderMemberships();
+        }
+
+        function renderMemberships() {
+            const grid = document.getElementById('membership-grid');
+            grid.innerHTML = membershipPlans.map(plan => {
+                const displayPrice = billingCycle === 'annual' 
+                    ? Math.round(plan.monthlyPrice * 0.8) 
+                    : plan.monthlyPrice;
+                const billedNote = billingCycle === 'annual'
+                    ? `$${displayPrice * 12} billed annually (Save $${(plan.monthlyPrice - displayPrice) * 12}/yr)`
+                    : 'Billed monthly • Cancel anytime';
+
+                return `
+                    <div class="relative rounded-3xl ${plan.popular ? 'bg-obsidian border-2 border-volt shadow-2xl shadow-volt/10' : 'bg-obsidian/90 border border-zinc-800'} p-7 sm:p-8 flex flex-col justify-between transition-transform hover:-translate-y-1">
+                        ${plan.popular ? `<div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-volt text-obsidian text-xs font-extrabold uppercase tracking-widest">Most Popular</div>` : ''}
+                        
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-white">${plan.name}</h3>
+                            <p class="text-sm text-zinc-400 mt-1.5 min-h-[40px]">${plan.tagline}</p>
+
+                            <div class="mt-6 pb-6 border-b border-zinc-800/80">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="font-display font-bold text-5xl text-white">$${displayPrice}</span>
+                                    <span class="text-zinc-400 text-sm font-medium">/ month</span>
+                                </div>
+                                <p class="text-xs ${billingCycle === 'annual' ? 'text-volt' : 'text-zinc-500'} mt-1.5 font-medium">${billedNote}</p>
+                            </div>
+
+                            <ul class="mt-6 space-y-3.5">
+                                ${plan.features.map(f => `
+                                    <li class="flex items-start gap-3 text-sm text-zinc-300">
+                                        <svg class="w-5 h-5 text-volt shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                        <span>${f}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <button onclick="openMembershipModal('${plan.id}')" class="mt-8 w-full py-4 rounded-xl ${plan.popular ? 'bg-volt hover:bg-voltHover text-obsidian font-extrabold' : 'bg-slateDark hover:bg-zinc-700 text-white font-bold border border-zinc-700'} text-xs uppercase tracking-wider transition-all">
+                            Select ${plan.name}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openMembershipModal(planId) {
+            const plan = membershipPlans.find(p => p.id === planId);
+            if (!plan) return;
+            const unitMonthly = billingCycle === 'annual' ? Math.round(plan.monthlyPrice * 0.8) : plan.monthlyPrice;
+            const chargeAmount = billingCycle === 'annual' ? unitMonthly * 12 : unitMonthly;
+
+            selectedPlanForModal = {
+                id: `${plan.id}-${billingCycle}`,
+                name: `${plan.name} Membership (${billingCycle === 'annual' ? 'Annual' : 'Monthly'})`,
+                price: chargeAmount,
+                category: 'Membership',
+                isMembership: true
+            };
+
+            document.getElementById('modal-plan-title').textContent = `${plan.name} TIER`;
+            document.getElementById('modal-plan-price').textContent = billingCycle === 'annual'
+                ? `$${chargeAmount} / year ($${unitMonthly}/mo • 20% Annual Savings)`
+                : `$${chargeAmount} / month • Billed Monthly`;
+
+            // Default start date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('member-start').value = today;
+
+            const modal = document.getElementById('membership-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMembershipModal() {
+            const modal = document.getElementById('membership-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmMembershipSelection(e) {
+            e.preventDefault();
+            const memberName = document.getElementById('member-name').value.trim();
+            if (!selectedPlanForModal) return;
+
+            addToCart({
+                ...selectedPlanForModal,
+                subtitle: `Athlete: ${memberName}`
+            });
+            closeMembershipModal();
+            toggleCartDrawer(true);
+        }
+
+        // --- 5. STORE FILTERING, SORTING & RENDERING ---
+        function setStoreCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-volt text-obsidian transition-all';
+                } else {
+                    btn.className = 'cat-btn px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all';
+                }
+            });
+            filterAndRenderStore();
+        }
+
+        function resetStoreFilters() {
+            document.getElementById('store-search').value = '';
+            document.getElementById('store-sort').value = 'featured';
+            setStoreCategory('All');
+        }
+
+        function filterAndRenderStore() {
+            const query = document.getElementById('store-search').value.toLowerCase().trim();
+            const sortBy = document.getElementById('store-sort').value;
+
+            let filtered = products.filter(p => {
+                const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+                const matchesQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+
+            if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+            const grid = document.getElementById('store-grid');
+            const empty = document.getElementById('store-empty');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(prod => `
+                <div class="rounded-3xl bg-charcoal border border-zinc-800/90 hover:border-volt/50 p-5 flex flex-col justify-between transition-all group">
+                    <div>
+                        <!-- Product Visual Header -->
+                        <div class="relative h-48 rounded-2xl bg-obsidian border border-zinc-800/80 flex items-center justify-center overflow-hidden">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slateDark text-volt text-[10px] font-extrabold uppercase tracking-wider border border-zinc-700/60">
+                                ${prod.badge}
+                            </span>
+                            <div class="transform group-hover:scale-110 transition-transform duration-300">
+                                ${getProductSVG(prod.svgType, prod.id)}
+                            </div>
+                        </div>
+
+                        <!-- Category & Rating -->
+                        <div class="flex items-center justify-between mt-4 text-xs">
+                            <span class="text-zinc-500 font-semibold uppercase tracking-wider">${prod.category}</span>
+                            <span class="flex items-center gap-1 text-amber-400 font-bold">
+                                ★ ${prod.rating} <span class="text-zinc-500 font-normal">(${prod.reviews})</span>
+                            </span>
+                        </div>
+
+                        <h3 class="font-bold text-base text-white mt-1.5 group-hover:text-volt transition-colors">${prod.name}</h3>
+                        <p class="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${prod.desc}</p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+                        <span class="font-display font-bold text-xl text-white">$${prod.price.toFixed(2)}</span>
+                        <button onclick="addProductToCart('${prod.id}')" class="px-4 py-2.5 rounded-xl bg-slateDark hover:bg-volt text-white hover:text-obsidian font-extrabold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                            <span>+ Add</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 6. SHOPPING CART & PROMO CODE MANAGEMENT ---
+        function addProductToCart(prodId) {
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+            addToCart({
+                id: prod.id,
+                name: prod.name,
+                price: prod.price,
+                category: prod.category,
+                subtitle: prod.badge
+            });
+        }
+
+        function addToCart(item) {
+            const existing = cart.find(c => c.id === item.id);
+            if (existing) {
+                if (existing.isMembership) {
+                    showToast('This membership plan is already in your bag.', 'info');
+                    return;
+                }
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`Added "${item.name}" to your bag.`, 'success');
+        }
+
+        function updateItemQty(id, delta) {
+            const index = cart.findIndex(c => c.id === id);
+            if (index === -1) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(c => c.id !== id);
+            updateCartUI();
+        }
+
+        function applyPromoCode() {
+            const input = document.getElementById('promo-input').value.trim().toUpperCase();
+            const status = document.getElementById('promo-status');
+            status.classList.remove('hidden');
+
+            if (input === 'FIT20') {
+                promoDiscountRate = 0.20;
+                status.textContent = '✓ Promo code FIT20 applied! 20% off your entire order.';
+                status.className = 'text-xs mt-1.5 text-volt font-semibold';
+                showToast('Promo code FIT20 applied (20% OFF)!', 'success');
+            } else if (input === '') {
+                promoDiscountRate = 0;
+                status.classList.add('hidden');
+            } else {
+                promoDiscountRate = 0;
+                status.textContent = '✕ Invalid code. Try FIT20 for 20% off.';
+                status.className = 'text-xs mt-1.5 text-crimson font-semibold';
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = totalItems;
+            document.getElementById('drawer-count').textContent = totalItems;
+
+            const container = document.getElementById('cart-items-container');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-2xl bg-slateDark flex items-center justify-center text-zinc-500 mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </div>
+                        <p class="font-bold text-white">Your gear bag is empty</p>
+                        <p class="text-xs text-zinc-400 mt-1 max-w-xs">Select a membership tier or add supplements & lifting gear from the Pro Shop.</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                checkoutBtn.disabled = false;
+                container.innerHTML = cart.map(item => `
+                    <div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-volt">${item.category}</span>
+                            <h4 class="text-sm font-bold text-white truncate">${item.name}</h4>
+                            <p class="text-xs text-zinc-400 mt-0.5">$${item.price.toFixed(2)} ${item.subtitle ? `• ${item.subtitle}` : ''}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${!item.isMembership ? `
+                                <div class="flex items-center bg-charcoal border border-zinc-700 rounded-xl">
+                                    <button onclick="updateItemQty('${item.id}', -1)" class="px-2.5 py-1.5 text-zinc-300 hover:text-white font-bold">-</button>
+                                    <span class="px-2 text-xs font-bold text-white">${item.qty}</span>
+                                    <button onclick="updateItemQty('${item.id}', 1)" class="px-2.5 py-1.5 text-zinc-300 hover:text-white font-bold">+</button>
+                                </div>
+                            ` : `<span class="px-2.5 py-1 rounded-lg bg-slateDark text-xs font-bold text-zinc-300">1 Plan</span>`}
+                            
+                            <button onclick="removeItem('${item.id}')" aria-label="Remove item" class="p-2 rounded-xl text-zinc-500 hover:text-crimson hover:bg-crimson/10 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Calculate Totals
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discount = subtotal * promoDiscountRate;
+            const discountedSubtotal = subtotal - discount;
+            const tax = discountedSubtotal * 0.08;
+            const total = discountedSubtotal + tax;
+
+            document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            
+            const discountRow = document.getElementById('discount-row');
+            if (discount > 0) {
+                discountRow.classList.remove('hidden');
+                document.getElementById('cart-discount').textContent = `-$${discount.toFixed(2)}`;
+            } else {
+                discountRow.classList.add('hidden');
+            }
+
+            document.getElementById('cart-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+
+            if (open) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return;
+            const finalTotal = document.getElementById('cart-total').textContent;
+            const randomOrder = '#IP-' + Math.floor(1000 + Math.random() * 9000);
+
+            document.getElementById('order-id').textContent = randomOrder;
+            document.getElementById('order-final-total').textContent = finalTotal;
+
+            // Reset Cart
+            cart = [];
+            promoDiscountRate = 0;
+            document.getElementById('promo-input').value = '';
+            document.getElementById('promo-status').classList.add('hidden');
+            updateCartUI();
+            toggleCartDrawer(false);
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 7. UTILITIES (Mobile Menu, Clipboard, Toasts, Newsletter) ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function copyPromoCode() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'FIT20';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Copied promo code FIT20 to clipboard!', 'success');
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('You are subscribed to the IRON & PULSE dispatch!', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'success' ? 'border-volt/60' : 'border-zinc-700';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-charcoal border ${borderClass} text-white text-xs font-semibold shadow-2xl flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-volt shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMemberships();
+            filterAndRenderStore();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
